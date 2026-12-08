@@ -7,7 +7,11 @@ authors = [
     { name = "Benjamin", email = "btimothy335@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "openai>=3.65.0",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.4",
+]
 
 [project.scripts]
 ai-assistant = "ai_assistant:main"

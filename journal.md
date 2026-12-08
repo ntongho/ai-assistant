@@ -1,79 +1,94 @@
-# Day 1 — AI Engineering Foundations
+# Day 2 — uv, Dependencies and APIs
 
-**Date:** December 5, 2026
 
-## Topic
-AI Engineering Foundations — Professional Environment Setup.
 
-## Learning Objectives
-- Understand the AI engineering roadmap.
-- Understand the role of an AI engineer.
-- Learn the purpose of Python, Git, VS Code and uv.
-- Configure a professional Python development environment.
-- Initialize a Python project.
-- Create the first Git commit.
+## Learning objectives
 
-## Environment Setup
+- Understand Python dependencies and package management with uv.
+- Understand the difference between APIs and SDKs.
+- Understand how Python applications communicate with AI model providers.
+- Connect a Python application to Groq using the OpenAI SDK.
+- Protect API keys using environment variables.
+- Build a continuous-interaction terminal AI assistant.
 
-| Tool | Version |
-|---|---|
-| Python | 3.12.16 |
-| Git | 2.53.0 |
-| VS Code | 1.148.0 |
-| uv | 0.13.10 |
+## Concepts learned
 
-## Project Created
+### 1. Dependencies
 
-`ai-assistant`
+Dependencies are external libraries or packages that an application relies on to perform specific tasks.
 
-Location: `~/AI-Accelerator/ai-assistant`
+Packages installed:
 
-## Practical Work Completed
+- `openai` — communicates with OpenAI-compatible APIs.
+- `pydantic` — provides data validation and structured data handling.
+- `python-dotenv` — loads environment variables from `.env`.
 
-1. Installed Python 3.12.16 using uv without replacing system Python 3.14.4.
-2. Initialized a Python project using `uv init`.
-3. Configured Python 3.12 using `uv python pin 3.12`.
-4. Created a virtual environment.
-5. Inspected `pyproject.toml`, `uv.lock`, and `.python-version`.
-6. Created and executed a command-line application.
-7. Configured `.gitignore`.
-8. Initialized Git and renamed the default branch to `main`.
-9. Created the first Git commit.
-10. Verified dependency synchronization using `uv sync`.
+Used `uv add` to install dependencies and update `pyproject.toml` and `uv.lock`.
 
-## First Application
+### 2. API vs SDK
 
-```python
-def main() -> None:
-    print("Hello from ai-assistant!")
-```
+An API defines how different software applications communicate.
 
-Execution:
+An SDK provides programming tools that make interacting with an API easier.
 
-```bash
-uv run ai-assistant
-```
+### 3. Groq API integration
 
-Output:
+Connected the Python application to Groq using the OpenAI Python SDK.
 
-```text
-Hello from ai-assistant!
-```
+Configured the client with:
 
-## First Git Commit
+- Groq API base URL: `https://api.groq.com/openai/v1`
+- Model: `openai/gpt-oss-20b`
+- API key loaded from an environment variable.
 
-**Commit:** `7a96ab2`
+### 4. Environment variables and security
 
-**Message:** Initial commit: set up AI assistant project.
+Used `python-dotenv` and Python's `os` module.
 
-## Key Concepts Learned
+- `load_dotenv()` loads variables from `.env`.
+- `os.getenv()` retrieves a specific environment variable.
 
-- AI engineering combines software engineering, AI models, data, infrastructure and APIs to build reliable AI-powered applications.
-- Virtual environments isolate project dependencies.
-- `pyproject.toml` contains project metadata, dependencies and configuration.
-- `uv.lock` records resolved dependency versions.
-- `.python-version` specifies the Python version uv should select.
-- Git tracks changes and maintains project history.
-- `.gitignore` prevents unnecessary files from being tracked.
-- `uv sync` synchronizes the project environment with its configuration and lockfile.
+Updated `.gitignore` to prevent `.env` and other secret environment files from being committed while allowing `.env.example`.
+
+### 5. Continuous interaction
+
+Implemented a `while True` loop to allow multiple questions.
+
+Practised:
+
+- `break` to terminate a loop.
+- `continue` to skip the current iteration.
+- `.strip()` to remove surrounding whitespace.
+- `.lower()` to make the exit command case-insensitive.
+
+### 6. Conversation memory
+
+Learned that our current implementation sends only the latest question with each API request. It therefore does not maintain conversational context.
+
+To support conversation history, the application must retain and resend previous messages or use an API feature that manages conversation state.
+
+## Practical achievement
+
+Built a terminal-based AI assistant that:
+
+1. Loads its Groq API key securely.
+2. Initializes an API client.
+3. Accepts questions from the user.
+4. Sends questions to a Groq-hosted AI model.
+5. Extracts and displays generated responses.
+6. Supports multiple questions in one session.
+7. Terminates when the user types `exit`.
+
+## Knowledge assessment
+
+- Conceptual understanding: 100%.
+- Practical implementation: Verified.
+- Independent problem-solving: Successfully explained the continuous-loop logic.
+- Ability to explain concepts: Demonstrated.
+
+## Challenges and observations
+
+- Learned why API keys should never be hardcoded or committed to GitHub.
+- Observed that AI responses can sometimes be vague or incomplete.
+- Recognized the importance of validating and evaluating AI-generated outputs.
 
