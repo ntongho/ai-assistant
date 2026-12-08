@@ -92,3 +92,139 @@ Built a terminal-based AI assistant that:
 - Observed that AI responses can sometimes be vague or incomplete.
 - Recognized the importance of validating and evaluating AI-generated outputs.
 
+
+
+# Day 3 — Prompt Engineering I
+
+AI Engineering Foundations
+Prompt Engineering I
+
+## 1. Learning Objectives
+
+The objectives for today were to:
+
+- Understand prompt engineering and its importance in AI applications.
+- Learn the major components of an effective prompt.
+- Understand how roles, tasks, context, and constraints influence AI responses.
+- Learn how XML tags can organize prompt instructions.
+- Experiment with different prompt structures and compare their outputs.
+
+## 2. Concepts Learned
+
+### What is a prompt?
+
+A prompt is an instruction or information given to an AI model to guide its response.
+
+### What is prompt engineering?
+
+Prompt engineering involves designing, structuring, testing, and improving instructions given to an AI model to obtain useful, relevant, and reliable responses.
+
+### Components of an effective prompt
+
+1. **Role:** Defines the role or identity the AI should adopt.
+2. **Task:** Explains what the AI is expected to do.
+3. **Context:** Provides background information that helps the AI understand the situation.
+4. **Constraints:** Establishes rules and boundaries the AI must follow.
+5. **Output format:** Specifies how the response should be organized or presented.
+
+### Understanding XML tags
+
+XML-style tags are labels used to organize different sections of a prompt.
+
+Examples include:
+
+- `<role>`
+- `<task>`
+- `<context>`
+- `<requirements>`
+- `<output_format>`
+
+They help separate instructions and context, making complex prompts easier to structure.
+
+XML tags do not guarantee correct responses, but they can make instructions clearer and more organized.
+
+## 3. Practical Implementation
+
+### Independent exercise: Customer complaint response
+
+I created an XML-structured prompt for a customer support assistant working for a gas delivery company.
+
+The scenario involved a customer who had placed an order but had not received her gas since the previous day.
+
+My prompt included:
+
+- A customer support role.
+- A task to apologize for the inconvenience.
+- Context explaining the customer's situation.
+- Requirements for simple English, politeness, and avoiding unnecessary jargon.
+- An output format specifying the structure of the response.
+
+### Improvement identified
+
+I learned that prompts should prevent AI models from making unsupported claims.
+
+For example, an AI assistant should not promise that a delivery is being handled or provide a delivery time unless that information has been confirmed.
+
+## 4. Prompt Comparison Experiment
+
+I tested three different prompts using my CLI AI assistant.
+
+**Experiment 1 — Basic prompt**
+
+Prompt: `Explain customer retention.`
+
+Observation: The response contained a lot of information and was less focused.
+
+**Experiment 2 — Role-based prompt**
+
+Prompt: `You are a business consultant. Explain customer retention to a small business owner using three examples.`
+
+Observation: The response was more concise.
+
+**Experiment 3 — XML-structured prompt**
+
+I used role, context, task, requirements, and output format tags.
+
+Observation: This produced the best response of the three. It followed the instructions more closely and provided a more organized answer.
+
+### Key takeaway
+
+Providing clearer instructions, relevant context, and specific output requirements can improve the usefulness and consistency of AI responses.
+
+
+## 5. Knowledge Assessment
+
+**Score: 58/70 (82.9%)**
+
+I demonstrated an understanding of:
+
+- The meaning and importance of prompt engineering.
+- The difference between a role and a task.
+- The purpose of context in a prompt.
+- How constraints guide AI responses.
+- How XML tags organize prompt instructions.
+- Why XML tags do not guarantee correctness.
+- Why different prompts should be tested and compared.
+
+### Areas for improvement
+
+I need to understand context more deeply and recognize that constraints can control more than response length. They can also establish boundaries around tone, accuracy, content, and unsupported claims.
+
+I also learned that prompt comparisons should be based on clear evaluation criteria, such as relevance, accuracy, instruction-following, and output format.
+
+## 6. Practical Lessons
+
+- A vague prompt can produce broad or unfocused responses.
+- Adding a role can give the AI clearer direction.
+- Context helps the AI understand the situation.
+- Constraints help prevent unwanted or unsupported responses.
+- Output formats make responses easier to use.
+- Testing different prompts helps identify which instructions work best.
+
+## 7. Day 3 Summary
+
+Today, I learned how to design and improve prompts using roles, tasks, context, constraints, output formats, and XML-style tags.
+
+I also applied these concepts to a real-world customer support scenario and compared three prompt structures using my CLI AI assistant.
+
+The most important lesson was that effective AI engineering requires more than simply sending questions to an AI model. It requires giving clear instructions, testing responses, and improving prompts based on the results.
