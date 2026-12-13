@@ -228,3 +228,90 @@ Today, I learned how to design and improve prompts using roles, tasks, context, 
 I also applied these concepts to a real-world customer support scenario and compared three prompt structures using my CLI AI assistant.
 
 The most important lesson was that effective AI engineering requires more than simply sending questions to an AI model. It requires giving clear instructions, testing responses, and improving prompts based on the results.
+
+# Day 4 - Prompt Engineering II
+
+## Learning Objectives
+- Understand zero-shot, one-shot and few-shot prompting.
+- Understand how examples guide AI responses.
+- Build a customer complaint summarizer.
+- Build a customer complaint classifier.
+- Test AI responses using different customer scenarios.
+
+## Concepts Learned
+
+### Zero-shot Prompting
+Giving an AI a task without providing examples of the expected input-output pattern.
+
+### Few-shot Prompting
+Providing an AI with examples that demonstrate the expected input-output pattern.
+
+Few-shot prompting helps guide the model's responses and improve consistency.
+
+### Summarization
+The process of reducing a longer customer message into a shorter version while preserving important information.
+
+### Classification
+The process of assigning an input to a predefined category.
+
+## Practical Implementation
+
+Implemented two AI-powered functions in `src/ai_assistant/tasks.py`:
+
+1. `summarize_customer_message()`
+   - Summarizes customer complaints.
+   - Uses few-shot examples.
+   - Preserves important details.
+   - Avoids inventing information.
+
+2. `classify_customer_message()`
+   - Classifies customer complaints.
+   - Uses four predefined categories:
+     - Delivery Delay
+     - Payment Issue
+     - Product Complaint
+     - General Enquiry
+   - Uses few-shot examples to guide classification.
+
+## CLI Integration
+
+Integrated two commands into the AI assistant:
+
+- `/summarize`
+- `/classify`
+
+The assistant can still answer general questions.
+
+## Testing
+
+Tested the summarizer using customer delivery complaints.
+
+Tested the classifier using seven scenarios, including:
+- Delivery delays.
+- Payment issues.
+- Product complaints.
+- General enquiries.
+- Ambiguous complaints.
+- Damaged cylinders.
+- Product pricing enquiries.
+
+All seven classification test cases returned the expected categories.
+
+Note: These results demonstrate successful testing against the selected examples, not guaranteed real-world accuracy.
+
+## Important Lessons
+- Examples help guide AI output.
+- Few-shot prompting is not model training or fine-tuning.
+- AI outputs should be tested against different scenarios.
+- Ambiguous inputs can expose weaknesses in AI systems.
+- Our current classifier supports only one category per complaint.
+- Multi-label classification could address complaints involving multiple issues.
+
+## Knowledge Assessment
+Score: 46/50 (92%)
+
+## Project Progress
+Completed the summarizer and classifier components of the CLI AI assistant.
+
+## Next Steps
+Proceed to structured outputs, validation and Pydantic models.
