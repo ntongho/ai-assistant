@@ -1,12 +1,16 @@
 import os
 
 from dotenv import load_dotenv
-from openai import OpenAI
-from .tasks import summarize_customer_message, classify_customer_message
+from openai import APIError, OpenAI
+from pydantic import ValidationError
 
+from .tasks import (
+    classify_customer_message,
+    classify_customer_message_structured,
+    summarize_customer_message,
+)
 
 load_dotenv()
-
 
 def main() -> None:
     api_key = os.getenv("GROQ_API_KEY")
@@ -45,7 +49,6 @@ def main() -> None:
             print(f"\nCustomer Summary: {summary}\n")
             continue
 
-
         if question.lower() == "/classify":
             message = input("Customer complaint: ").strip()
 
@@ -58,6 +61,30 @@ def main() -> None:
             print(f"\nCustomer Category: {category}\n")
             continue
 
+        if question.lower() == "/classify-structured":
+            message = input("Customer complaint: ").strip()
+
+            if not message:
+                print("Please enter a customer complaint.\n")
+                continue
+
+            try:
+                result = classify_customer_message_structured(client, message)
+
+                print("\nStructured Classification:")
+                print(result.model_dump_json(indent=4))
+                print()
+
+            except APIError as error:
+                print(f"API error: {error}\n")
+
+            except ValidationError as error:
+                print(f"Response validation failed: {error}\n")
+
+            except ValueError as error:
+                print(f"Invalid response: {error}\n")
+
+            continue
 
         response = client.chat.completions.create(
             model="openai/gpt-oss-20b",
@@ -69,7 +96,6 @@ def main() -> None:
         answer = response.choices[0].message.content
 
         print(f"\nAI Assistant: {answer}\n")
-
 
 if __name__ == "__main__":
     main()
