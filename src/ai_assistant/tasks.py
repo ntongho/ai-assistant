@@ -222,3 +222,55 @@ def classify_customer_message_structured(client, message: str) -> CustomerCompla
     return CustomerComplaint.model_validate_json(
         response.choices[0].message.content
     )
+
+
+class AssistantResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    answer: str
+    confidence: float = Field(ge=0, le=1)
+    sources: list[str]
+
+
+def answer_question(client, question: str) -> AssistantResponse:
+    response = client.chat.completions.create(
+        model="openai/gpt-oss-20b",
+        messages=[
+            {
+                "role": "system",
+                "content": """
+                You are a customer support assistant
+                for an LPG delivery company.
+
+                Your task is to answer customer questions using your general knowledge when appropriate.
+
+                Provide a confidence score between 0 and 1
+                indicating how confident you are in your answer.
+
+                Never claim to have accessed documents or a knowledge base.
+
+                Only include sources explicitly supplied in the conversation.
+                Never invent sources. If no sources are supplied, return an empty list.
+
+                If you do not know the answer, say so clearly.
+                Do not make up answers.
+                """
+            },
+            {
+                "role": "user",
+                "content": f"Answer this customer question:\n{question}"
+            }
+        ],
+        response_format={
+            "type": "json_schema",
+            "json_schema": {
+                "name": "assistant_response",
+                "strict": True,
+                "schema": AssistantResponse.model_json_schema()
+            }
+        }
+    )
+
+    return AssistantResponse.model_validate_json(
+        response.choices[0].message.content
+    )

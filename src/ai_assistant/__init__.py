@@ -5,6 +5,7 @@ from openai import APIError, OpenAI
 from pydantic import ValidationError
 
 from .tasks import (
+    answer_question,
     classify_customer_message,
     classify_customer_message_structured,
     summarize_customer_message,
@@ -86,16 +87,19 @@ def main() -> None:
 
             continue
 
-        response = client.chat.completions.create(
-            model="openai/gpt-oss-20b",
-            messages=[
-                {"role": "user", "content": question}
-            ]
-        )
+        result = answer_question(client, question)
 
-        answer = response.choices[0].message.content
+        print(f"\nAI Assistant: {result.answer}")
+        print(f"Confidence: {result.confidence:.0%}")
 
-        print(f"\nAI Assistant: {answer}\n")
+        if result.sources:
+            print("Sources:")
+            for source in result.sources:
+                print(f"- {source}")
+        else:
+            print("Sources: No external sources provided.")
+
+        print()
 
 if __name__ == "__main__":
     main()

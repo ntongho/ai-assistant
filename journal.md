@@ -405,3 +405,105 @@ The CLI assistant now supports:
 - Customer complaint summarization.
 - Ordinary complaint classification.
 - Structured complaint classification with Pydantic validation.
+
+# Day 6: Polish CLI — Structured Answers, Confidence and Sources
+
+## Learning Objectives
+
+Improve the CLI AI assistant by implementing structured question answering, confidence estimates, source references and clear documentation.
+
+## Concepts Learned
+
+1. **Structured AI Responses:** Returning AI-generated information in predefined fields rather than unstructured text.
+2. **Confidence Estimates:** A model-generated estimate indicating how confident it is in an answer. These estimates are not necessarily calibrated probabilities.
+3. **Source Integrity:** An AI assistant should not invent references or claim to have accessed documents it has not accessed.
+4. **Empty Source Lists:** When no supporting sources are supplied or retrieved, the application should return an empty list.
+5. **Pydantic Validation:** Validating structured AI responses against predefined data models and constraints.
+6. **Strict JSON Schema:** Constraining the model's response to a specified JSON structure.
+
+## Practical Implementation
+
+Created an `AssistantResponse` Pydantic model containing:
+
+- `answer`: The AI-generated answer.
+- `confidence`: A confidence estimate between 0 and 1.
+- `sources`: A list of supporting references.
+
+Implemented the `answer_question()` function to:
+
+- Send customer questions to the Groq API.
+- Request structured responses using strict JSON Schema.
+- Prevent the model from inventing source references.
+- Return an `AssistantResponse` object validated by Pydantic.
+
+Integrated the function into the main CLI application.
+
+Updated the CLI to display:
+
+- The AI-generated answer.
+- The confidence estimate as a percentage.
+- Supporting sources when available.
+- A clear message when no external sources are provided.
+
+Updated the project README with installation instructions, features, available commands, project structure and current limitations.
+
+## Testing
+
+Tested the assistant with questions about:
+
+- Artificial intelligence.
+- The difference between APIs and SDKs.
+- Python programming.
+
+Also tested a question requiring exact OneGas delivery information that was not available to the assistant.
+
+Verified that the assistant acknowledged when it did not have the requested information.
+
+Performed regression tests on:
+
+- Customer complaint summarization.
+- Ordinary complaint classification.
+- Structured complaint classification.
+- General question answering.
+- CLI exit functionality.
+
+Verified Python compilation and Git whitespace checks.
+
+## Key Lessons
+
+- Structured responses make AI outputs easier for applications to process.
+- Pydantic provides application-side validation of model responses.
+- Confidence estimates from language models are not guaranteed to represent actual accuracy.
+- Source references must not be fabricated.
+- An empty source list is appropriate when no supporting references have been supplied or retrieved.
+- A model's general knowledge is not the same as a verifiable external source.
+- Testing new functionality should not break existing application features.
+- Documentation is an important part of building maintainable software.
+
+## Challenges Encountered
+
+Initially used an incorrect variable name when integrating the question-answering function into the CLI.
+
+Resolved the issue by using the existing `question` variable.
+
+Also identified the importance of removing temporary testing files and reviewing code changes before committing.
+
+## Current Project Limitations
+
+- The assistant does not yet retrieve information from external documents or a company knowledge base.
+- General answers rely on the language model's existing knowledge.
+- Confidence estimates are not calibrated probabilities.
+- Sources are not automatically retrieved or independently verified.
+- AI-generated answers may require human review.
+
+## Final Project Progress
+
+The CLI assistant now supports:
+
+- General AI question answering with structured responses.
+- Confidence estimates.
+- Source-reference fields.
+- Customer complaint summarization.
+- Ordinary complaint classification.
+- Structured complaint classification with Pydantic validation.
+- Clear CLI output and project documentation.
