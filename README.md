@@ -111,6 +111,72 @@ The complaint classifier supports five categories:
 4. **General Enquiry:** Questions about prices, operating hours, delivery locations, and company information.
 5. **Service Complaint:** Complaints about staff behaviour, rider reliability, professionalism, and customer service.
 
+## Example Runs
+
+The following examples demonstrate the application's main capabilities using actual test runs.
+
+### Example 1: General Question Answering
+
+**Input:**
+
+```text
+You: What is the difference between an API and an SDK?
+```
+
+**Output:**
+
+```text
+AI Assistant: An API (Application Programming Interface) is a set of rules and specifications that software programs can follow to communicate with each other. It defines the endpoints, methods, and data formats for accessing the functionality of a service. An SDK (Software Development Kit) is a collection of tools, libraries, documentation, and sometimes sample code that helps developers build applications using a particular platform or API. In short, an API is the interface you call, while an SDK provides the tools and code to make using that API easier.
+
+Confidence: 90%
+Sources: No external sources provided.
+```
+
+### Example 2: Customer Complaint Summarization
+
+**Command:**
+
+```text
+You: /summarize
+```
+
+**Input:**
+
+```text
+Customer complaint: I ordered gas yesterday morning and it has still not been delivered. I have called customer care twice, but nobody has given me a clear update. This is very frustrating.
+```
+
+**Output:**
+
+```text
+Customer Summary: Customer ordered gas yesterday morning but it has not been delivered. They called customer care twice, received no clear update, and are frustrated.
+```
+
+### Example 3: Structured Complaint Classification
+
+**Command:**
+
+```text
+You: /classify-structured
+```
+
+**Input:**
+
+```text
+Customer complaint: I am tired of your service. Your riders are so unreliable. I have had to wait several times for my gas delivery, and nobody takes responsibility.
+```
+
+**Output:**
+
+```json
+{
+    "category": "Service Complaint",
+    "confidence": 0.9,
+    "reason": "The customer complains about unreliable riders and lack of responsibility, indicating a problem with the quality of service rather than delivery timing, payment, product, or general inquiries.",
+    "urgent": false
+}
+```
+
 ## Structured Responses
 
 The application uses Pydantic models to validate structured responses.

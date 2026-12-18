@@ -507,3 +507,101 @@ The CLI assistant now supports:
 - Ordinary complaint classification.
 - Structured complaint classification with Pydantic validation.
 - Clear CLI output and project documentation.
+
+# Day 7 — Week 1 Demo
+
+## Learning Objectives
+
+Demonstrate the CLI AI assistant, verify its core functionality, explain its architecture and consolidate the concepts learned during Week 1.
+
+## Practical Demonstrations
+
+Successfully demonstrated three major application features:
+
+### 1. General Question Answering
+
+Tested the assistant with:
+
+"What is the difference between an API and an SDK?"
+
+The assistant returned:
+- A relevant explanation.
+- A structured response.
+- A confidence estimate of 90%.
+- An empty source list because no external sources were provided.
+
+### 2. Customer Complaint Summarization
+
+Tested the `/summarize` command with a complaint about an undelivered gas order and poor customer-care communication.
+
+The assistant successfully captured:
+- The delayed delivery.
+- Previous attempts to contact customer care.
+- The absence of a clear update.
+- The customer's frustration.
+
+### 3. Structured Complaint Classification
+
+Tested `/classify-structured` with a complaint about unreliable delivery riders.
+
+The assistant returned:
+- Category: Service Complaint.
+- Confidence: 0.9.
+- A relevant explanation.
+- Urgent: false.
+
+All three demonstrations produced the expected results.
+
+## Concepts Consolidated
+
+1. **Application Architecture:** Understood the flow from CLI input through the OpenAI Python SDK and Groq API to structured responses, Pydantic validation and final output.
+2. **Environment Management:** Reviewed the roles of uv, `.venv`, `pyproject.toml`, `uv.lock`, `.env` and python-dotenv.
+3. **Prompt Engineering:** Distinguished zero-shot prompting from few-shot prompting and understood why examples do not constitute model fine-tuning.
+4. **Structured Outputs:** Understood how JSON Schema constrains generated responses and how Pydantic validates returned data.
+5. **Hallucination Prevention:** Learned why prompts alone cannot guarantee factual accuracy and why applications need reliable external information sources.
+6. **RAG:** Understood how retrieval can provide relevant information to an LLM before it generates an answer.
+7. **Data Integration:** Recognised that live transactional information, such as customer order status, may require database or API integration rather than document retrieval alone.
+
+## Documentation
+
+Updated `README.md` with an Example Runs section containing three actual demonstrations:
+
+- General question answering.
+- Customer complaint summarization.
+- Structured complaint classification.
+
+Preserved the existing project documentation and limitations.
+
+## Challenges and Lessons
+
+The most challenging areas were understanding how structured outputs and JSON Schema work together, and how the assistant distinguishes general questions from questions it cannot reliably answer.
+
+Key lessons:
+
+- Valid JSON does not necessarily contain correct information.
+- Pydantic validation does not establish factual accuracy.
+- Model-generated confidence scores are not calibrated probabilities.
+- An AI assistant should acknowledge when required information is unavailable.
+- Reliable AI applications need appropriate data sources and validation mechanisms.
+
+## Week 1 Assessment
+
+| Assessment Category | Score |
+|---|---:|
+| Conceptual Understanding | 23/25 |
+| Practical Implementation | 34/35 |
+| Independent Problem-Solving | 17/20 |
+| Technical Explanation | 9/10 |
+| Documentation and GitHub | 10/10 |
+| **Total** | **93/100** |
+
+## Week 1 Final Progress
+
+Successfully demonstrated the CLI AI assistant and consolidated the foundational concepts covered during Week 1.
+
+The project currently supports general question answering, customer complaint summarization, complaint classification and structured responses validated with Pydantic.
+
+The next development stages will progressively introduce backend development, external knowledge retrieval, testing, monitoring and deployment.
+
+**Week 1 Status: COMPLETED**
+**Assessment: 93/100**
