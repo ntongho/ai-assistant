@@ -11,6 +11,11 @@ from .tasks import (
     summarize_customer_message,
 )
 
+from .agents import (
+    create_customer_complaint_agent,
+    run_customer_complaint_agent,
+)
+
 load_dotenv()
 
 def main() -> None:
@@ -84,6 +89,30 @@ def main() -> None:
 
             except ValueError as error:
                 print(f"Invalid response: {error}\n")
+
+            continue
+
+        if question.lower() == "/agent-classify":
+            message = input("Customer complaint: ").strip()
+
+            if not message:
+                print("Please enter a customer complaint.\n")
+                continue
+
+            try:
+                agent = create_customer_complaint_agent()
+
+                result = run_customer_complaint_agent(
+                    agent,
+                    message
+                )
+
+                print("\nPydanticAI Classification:")
+                print(result.model_dump_json(indent=4))
+                print()
+
+            except Exception as error:
+                print(f"Agent execution failed: {error}\n")
 
             continue
 

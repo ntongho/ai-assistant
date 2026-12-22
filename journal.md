@@ -605,3 +605,168 @@ The next development stages will progressively introduce backend development, ex
 
 **Week 1 Status: COMPLETED**
 **Assessment: 93/100**
+
+# Day 8 — PydanticAI: Building Typed AI Agents
+
+## Learning Objectives
+
+Understand PydanticAI and how it simplifies building typed AI agents. Learn how to define expected outputs, implement custom validators and use retry mechanisms to improve the reliability of AI applications.
+
+## Practical Implementation
+
+Created a new module:
+
+`src/ai_assistant/agents.py`
+
+Implemented a customer complaint classification agent using PydanticAI and Groq.
+
+### 1. Defined a Typed Output Model
+
+Created `AgentCustomerComplaint` using Pydantic's `BaseModel`.
+
+The model defines:
+- `category`: Restricted to five predefined complaint categories using `Literal`.
+- `confidence`: A floating-point value between 0 and 1.
+- `reason`: An explanation of the classification.
+- `urgent`: A Boolean indicating whether the complaint requires urgent attention.
+
+Used `ConfigDict(extra="forbid")` to reject unexpected fields.
+
+### 2. Implemented Pydantic Model Validation
+
+Added a model-level validator using `@model_validator(mode="after")`.
+
+The validator checks that an urgent complaint includes a non-empty reason.
+
+Tested it with an invalid model instance and confirmed that Pydantic raised a `ValidationError`.
+
+### 3. Built a PydanticAI Agent
+
+Created `create_customer_complaint_agent()` using:
+
+- PydanticAI's `Agent`.
+- Groq's `openai/gpt-oss-20b` model.
+- `AgentCustomerComplaint` as the expected output type.
+- Instructions for classifying complaints and determining urgency.
+
+Used `output_type` to define the agent's expected structured response.
+
+### 4. Implemented an Output Validator
+
+Added an `@agent.output_validator` function to perform additional checks on the agent's output.
+
+The validator examines urgent classifications and checks whether the explanation contains relevant urgency indicators.
+
+When the validation condition fails, it raises `ModelRetry`, asking the agent to generate another response.
+
+### 5. Integrated the Agent into the CLI
+
+Added the `/agent-classify` command to the existing application.
+
+The command:
+1. Accepts a customer complaint.
+2. Creates the PydanticAI agent.
+3. Sends the complaint to the agent.
+4. Receives and validates the structured output.
+5. Displays the result as formatted JSON.
+
+Preserved the existing CLI commands and functionality.
+
+## Practical Demonstrations
+
+### 1. Gas Leakage Complaint
+
+Tested the agent with:
+
+"My gas cylinder is leaking inside my kitchen. I am worried it could cause a fire."
+
+The agent returned:
+
+- Category: Product Complaint.
+- Confidence: 0.99.
+- Urgent: true.
+- A reason explaining the potential safety risk.
+
+### 2. Delivery Complaint
+
+Tested `/agent-classify` with a complaint about delayed gas delivery, unsuccessful customer-care contact and unreliable riders.
+
+The agent returned:
+
+- Category: Delivery Delay.
+- Confidence: 0.85.
+- Urgent: false.
+- An explanation identifying the delivery delay as the main issue.
+
+### 3. Controlled Retry Experiment
+
+Created a temporary test script to demonstrate PydanticAI's retry mechanism.
+
+Configured an output validator to reject the first response deliberately using `ModelRetry`.
+
+Observed:
+
+- First validation attempt: Rejected.
+- Second validation attempt: Accepted.
+- Final output: Valid structured complaint classification.
+
+This confirmed that `ModelRetry` requests another model response instead of immediately terminating the agent's execution.
+
+The temporary test scripts were removed after the experiment.
+
+## Concepts Consolidated
+
+1. **Pydantic vs PydanticAI:** Pydantic provides data modelling and validation, while PydanticAI provides a framework for building AI agents and managing model interactions.
+2. **AI Agents:** An agent can use an LLM to perform a task and may also use tools, dependencies and external information.
+3. **Typed Outputs:** `output_type` defines the expected structure of an agent's final response.
+4. **Model Validators:** Pydantic model validators enforce custom rules involving model data.
+5. **Output Validators:** PydanticAI output validators perform additional checks on completed agent outputs.
+6. **ModelRetry:** Raises a validation-related retry request so the agent can attempt to produce an acceptable response.
+7. **Retry Limits:** Retries are bounded. A failed response is not guaranteed to become valid after another attempt.
+
+## Challenges and Lessons
+
+The important distinction was understanding when to use a Pydantic model validator and when to use a PydanticAI output validator.
+
+Key lessons:
+
+- Type validation and business-rule validation solve different problems.
+- PydanticAI can manage structured output validation and retry behaviour.
+- A retry mechanism improves the opportunity to recover from invalid output but does not guarantee correctness.
+- Model-generated confidence scores are not calibrated probabilities.
+- Keyword-based validation is a simple heuristic, not a reliable way to determine whether a safety emergency exists.
+- AI classification must not replace appropriate human judgement or emergency response procedures.
+
+## Documentation
+
+Updated `README.md` to include:
+
+- PydanticAI in the technology stack.
+- The new `agents.py` module.
+- The `/agent-classify` command.
+- A PydanticAI classification example.
+- An explanation of typed outputs, validators and retry behaviour.
+- The limitations of the urgency validation heuristic.
+
+## Verification
+
+- Confirmed PydanticAI installation.
+- Verified Groq API integration.
+- Tested Pydantic model validation.
+- Successfully executed the agent.
+- Successfully integrated the agent into the CLI.
+- Demonstrated a controlled validation retry.
+- Ran `uv run python -m compileall src/ai_assistant` successfully.
+- Ran `git diff --check` successfully.
+
+## Knowledge Assessment
+
+Knowledge checks completed: 39.5/40 (98.75%).
+
+Final practical and overall assessment: Pending.
+
+## Day 8 Progress
+
+Successfully implemented a typed customer complaint classification agent using PydanticAI and integrated it into the existing CLI application.
+
+The application now demonstrates both direct LLM integration using the OpenAI Python SDK and agent-based interaction using PydanticAI.

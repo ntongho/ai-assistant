@@ -1,6 +1,6 @@
 # AI Assistant
 
-A command-line AI assistant built with Python and Groq. It supports general question answering, customer complaint summarization, complaint classification, and structured AI responses validated with Pydantic.
+A command-line AI assistant built with Python and Groq. It supports general question answering, customer complaint summarization, complaint classification, structured AI responses, and typed AI agents powered by PydanticAI.
 
 ## Project Goals
 
@@ -9,6 +9,7 @@ A command-line AI assistant built with Python and Groq. It supports general ques
 - Develop modular and maintainable Python applications.
 - Implement structured outputs and reliable AI workflows.
 - Explore LLM integration, prompt engineering, and response validation.
+- Understand how typed AI agents work.
 
 ## Features
 
@@ -18,6 +19,8 @@ A command-line AI assistant built with Python and Groq. It supports general ques
 - **Structured Classification:** Returns validated JSON containing the complaint category, confidence, reason, and urgency.
 - **Structured Answers:** Returns answers with confidence estimates and source references.
 - **Response Validation:** Uses Pydantic to validate structured AI responses.
+- **Typed AI Agents:** Uses PydanticAI to build agents with defined output types and validation rules.
+- **Validation Retries:** Demonstrates how an agent can retry when its output fails custom validation.
 
 ## Technology Stack
 
@@ -25,6 +28,7 @@ A command-line AI assistant built with Python and Groq. It supports general ques
 - Groq API
 - OpenAI Python SDK
 - Pydantic
+- PydanticAI
 - python-dotenv
 - uv
 - Git and GitHub
@@ -37,6 +41,7 @@ ai-assistant/
 ├── src/
 │   └── ai_assistant/
 │       ├── __init__.py
+│       ├── agents.py
 │       └── tasks.py
 │
 ├── .env.example
@@ -91,13 +96,12 @@ uv run ai-assistant
 
 ## Available Commands
 
-Once the application starts, you can interact with it using the following commands.
-
 | Command | Description |
 |---|---|
 | `/summarize` | Summarizes a customer complaint. |
 | `/classify` | Classifies a customer complaint into a predefined category. |
 | `/classify-structured` | Classifies a complaint and returns validated structured JSON. |
+| `/agent-classify` | Uses a PydanticAI agent to classify a complaint with typed output and custom validation. |
 | Normal text input | Answers general questions using the AI model. |
 | `exit` | Exits the application. |
 
@@ -177,6 +181,44 @@ Customer complaint: I am tired of your service. Your riders are so unreliable. I
 }
 ```
 
+### Example 4: PydanticAI Agent Classification
+
+**Command:**
+
+```text
+You: /agent-classify
+```
+
+**Input:**
+
+```text
+Customer complaint: My gas cylinder is leaking inside my kitchen. I am worried it could cause a fire.
+```
+
+**Output:**
+
+```json
+{
+    "category": "Product Complaint",
+    "confidence": 0.99,
+    "reason": "The customer reports a leaking gas cylinder, indicating a defect or malfunction of the product, which falls under a product complaint. The potential fire hazard makes it a safety-critical situation, thus urgent.",
+    "urgent": true
+}
+```
+
+This example demonstrates a PydanticAI agent returning structured output through the `AgentCustomerComplaint` Pydantic model.
+
+The agent uses:
+
+- `output_type` to define its expected output structure.
+- Pydantic model validation to enforce data constraints.
+- A PydanticAI output validator to apply additional validation rules.
+- `ModelRetry` to request another response when custom output validation fails.
+
+The retry mechanism was also tested separately using a controlled validation failure. The first response was rejected, and the agent generated a second response that passed validation.
+
+**Note:** The keyword-based urgency validation is a learning demonstration, not a reliable safety detector. AI classifications should not replace human judgement or emergency response procedures.
+
 ## Structured Responses
 
 The application uses Pydantic models to validate structured responses.
@@ -212,17 +254,28 @@ The application instructs the model not to invent sources. When no sources are s
 
 Pydantic validates the response against the expected data structure and field constraints.
 
+### PydanticAI Agent Output
+
+The PydanticAI agent uses the `AgentCustomerComplaint` model to define and validate its output.
+
+Additional validation can be implemented through:
+
+- Pydantic model validators for rules involving model fields.
+- PydanticAI output validators for agent-level checks.
+- `ModelRetry` to request a corrected response when an output validator rejects the result.
+
 ## Current Limitations
 
 - The assistant does not yet retrieve information from external documents or a company knowledge base.
 - General answers rely on the language model's existing knowledge.
 - Confidence scores are model-generated estimates, not calibrated probabilities.
 - Source references are not automatically retrieved or independently verified.
+- The agent's urgency validation uses a simple keyword-based heuristic and is not a dependable safety mechanism.
 - AI-generated classifications and responses may require human review.
 
 ## Learning Journey
 
-This project is part of my AI Engineering learning journey, where I am progressively building practical AI applications while learning Python, LLM integration, prompt engineering, structured outputs, validation, backend development, and deployment.
+This project is part of my AI Engineering learning journey, where I am progressively building practical AI applications while learning Python, LLM integration, prompt engineering, structured outputs, validation, AI agents, backend development, and deployment.
 
 ## Author
 
