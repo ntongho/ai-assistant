@@ -1,6 +1,6 @@
 # AI Assistant
 
-A command-line AI assistant built with Python and Groq. It supports general question answering, customer complaint summarization, complaint classification, structured AI responses, and typed AI agents powered by PydanticAI.
+A command-line AI assistant built with Python and Groq. It supports general question answering, customer complaint summarization, complaint classification, structured AI responses, typed AI agents powered by PydanticAI, and tool calling.
 
 ## Project Goals
 
@@ -10,6 +10,7 @@ A command-line AI assistant built with Python and Groq. It supports general ques
 - Implement structured outputs and reliable AI workflows.
 - Explore LLM integration, prompt engineering, and response validation.
 - Understand how typed AI agents work.
+- Implement tool calling to enable AI agents to interact with Python functions.
 
 ## Features
 
@@ -21,6 +22,8 @@ A command-line AI assistant built with Python and Groq. It supports general ques
 - **Response Validation:** Uses Pydantic to validate structured AI responses.
 - **Typed AI Agents:** Uses PydanticAI to build agents with defined output types and validation rules.
 - **Validation Retries:** Demonstrates how an agent can retry when its output fails custom validation.
+- **Tool Calling:** Uses PydanticAI to allow agents to select and execute Python functions as tools.
+- **Multiple Tool Integration:** Supports calculator and company knowledge search tools for handling different user requests.
 
 ## Technology Stack
 
@@ -42,7 +45,8 @@ ai-assistant/
 │   └── ai_assistant/
 │       ├── __init__.py
 │       ├── agents.py
-│       └── tasks.py
+│       ├── tasks.py
+│       └── tools.py
 │
 ├── .env.example
 ├── .gitignore
@@ -104,6 +108,8 @@ uv run ai-assistant
 | `/agent-classify` | Uses a PydanticAI agent to classify a complaint with typed output and custom validation. |
 | Normal text input | Answers general questions using the AI model. |
 | `exit` | Exits the application. |
+
+The calculator and company knowledge search tools are currently available through the PydanticAI agent implementation and are not separate CLI commands.
 
 ## Complaint Categories
 
@@ -219,6 +225,88 @@ The retry mechanism was also tested separately using a controlled validation fai
 
 **Note:** The keyword-based urgency validation is a learning demonstration, not a reliable safety detector. AI classifications should not replace human judgement or emergency response procedures.
 
+### Example 5: Calculator Tool
+
+**Input:**
+
+```text
+What is 25 multiplied by 1250?
+```
+
+**Tool Execution:**
+
+```text
+Tool: calculate
+Arguments: {"a": 25, "b": 1250, "operation": "multiply"}
+Result: 31250.0
+```
+
+**Output:**
+
+```text
+The result is 31,250.
+```
+
+The calculator tool performs arithmetic operations using a Python function registered with PydanticAI.
+
+Supported operations:
+
+- Addition
+- Subtraction
+- Multiplication
+- Division
+
+The operation argument uses Python's `Literal` type to restrict it to supported choices. The function also handles division-by-zero errors.
+
+### Example 6: Company Knowledge Search Tool
+
+**Input:**
+
+```text
+What are the customer support operating hours?
+```
+
+**Tool Execution:**
+
+```text
+Tool: search_company_knowledge
+```
+
+**Output:**
+
+```text
+OneGas customer support operates from 8:00 AM to 6:00 PM, Monday to Saturday.
+```
+
+The search tool retrieves information from a local Python dictionary containing demonstration company information.
+
+**Note:** The company knowledge entries are fictional demonstration data created for this learning project. They are not verified OneGas policies.
+
+### Example 7: Multiple Tool Calling
+
+**Input:**
+
+```text
+I purchased 25 kg of gas at 1250 naira per kg. How much did I spend, and what are the customer support operating hours?
+```
+
+**Tool Execution:**
+
+The agent selected and executed two tools:
+
+1. `search_company_knowledge` to retrieve the demonstration operating-hours information.
+2. `calculate` to multiply 25 by 1250.
+
+**Output:**
+
+```text
+You spent ₦31,250 on the gas.
+
+Customer support operates from 8:00 AM to 6:00 PM, Monday to Saturday.
+```
+
+This demonstrates how an AI agent can use multiple tools to handle a single request by retrieving information and performing calculations before generating its final response.
+
 ## Structured Responses
 
 The application uses Pydantic models to validate structured responses.
@@ -264,18 +352,60 @@ Additional validation can be implemented through:
 - PydanticAI output validators for agent-level checks.
 - `ModelRetry` to request a corrected response when an output validator rejects the result.
 
+## Tool Calling
+
+The application demonstrates how an AI agent can use Python functions to perform tasks.
+
+Two tools are currently registered with the PydanticAI agent.
+
+### Calculator Tool
+
+The `calculate()` function supports basic arithmetic operations.
+
+It accepts:
+
+- `operation`: The mathematical operation to perform.
+- `a`: The first numerical value.
+- `b`: The second numerical value.
+
+The `Literal` type restricts the operation to `add`, `subtract`, `multiply`, or `divide`.
+
+### Company Knowledge Search Tool
+
+The `search_company_knowledge()` function retrieves information from the local `COMPANY_KNOWLEDGE` dictionary.
+
+The current implementation uses basic keyword matching to identify potentially relevant entries.
+
+It is a simple retrieval demonstration, not semantic search, live internet search, or a production RAG system.
+
+### How Tool Calling Works
+
+1. The user submits a request.
+2. The model determines whether a tool is needed.
+3. The model generates a structured tool-call request with arguments.
+4. PydanticAI executes the corresponding Python function.
+5. The function returns its result.
+6. The result is passed back to the model.
+7. The model generates a final response using the available information.
+
+Tool execution was verified by inspecting PydanticAI's message history, including `ToolCallPart` and `ToolReturnPart`.
+
 ## Current Limitations
 
-- The assistant does not yet retrieve information from external documents or a company knowledge base.
+- The assistant does not yet retrieve information from external documents or a production company knowledge base.
 - General answers rely on the language model's existing knowledge.
 - Confidence scores are model-generated estimates, not calibrated probabilities.
 - Source references are not automatically retrieved or independently verified.
 - The agent's urgency validation uses a simple keyword-based heuristic and is not a dependable safety mechanism.
+- The company knowledge search tool currently uses basic keyword matching rather than semantic search.
+- Keyword matching may retrieve irrelevant information when common words appear across multiple knowledge entries.
+- The company knowledge dictionary contains fictional demonstration data rather than verified company information.
+- Tool outputs are not automatically guaranteed to be accurate or trustworthy and may require additional validation.
 - AI-generated classifications and responses may require human review.
 
 ## Learning Journey
 
-This project is part of my AI Engineering learning journey, where I am progressively building practical AI applications while learning Python, LLM integration, prompt engineering, structured outputs, validation, AI agents, backend development, and deployment.
+This project is part of my AI Engineering learning journey, where I am progressively building practical AI applications while learning Python, LLM integration, prompt engineering, structured outputs, validation, AI agents, tool calling, backend development, and deployment.
 
 ## Author
 

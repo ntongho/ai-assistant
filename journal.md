@@ -770,3 +770,310 @@ Final practical and overall assessment: Pending.
 Successfully implemented a typed customer complaint classification agent using PydanticAI and integrated it into the existing CLI application.
 
 The application now demonstrates both direct LLM integration using the OpenAI Python SDK and agent-based interaction using PydanticAI.
+
+# Day 9 — Tool Use: Giving AI Agents the Ability to Take Action
+
+## Learning Objectives
+
+Understand how AI agents interact with external Python functions through tool calling.
+
+Learn how to register Python functions as tools, understand tool schemas and arguments, enable agents to select appropriate tools, and handle tool execution results.
+
+The objectives for today were to:
+
+- Understand the difference between generating a response and requesting a tool call.
+- Understand how an LLM selects tools.
+- Learn how PydanticAI registers and executes Python functions as tools.
+- Understand tool schemas, arguments and type hints.
+- Implement a calculator tool.
+- Implement a company knowledge search tool.
+- Enable an agent to use multiple tools.
+- Understand how to inspect tool execution history.
+- Recognize the limitations of basic keyword-based search.
+
+## Concepts Learned
+
+### 1. Tool Calling
+
+Tool calling, also known as function calling, allows an AI model to request that an application execute an external function.
+
+Instead of generating an answer directly, the model can produce a structured request specifying the tool to use and the arguments required.
+
+### 2. Model Response vs. Tool Call
+
+A normal model response is generated directly for the user.
+
+A tool call is a structured request from the model asking the application to execute a particular function.
+
+The application executes the function and returns its result to the model before the final response is generated.
+
+### 3. Why the LLM Does Not Execute Python Directly
+
+An LLM does not directly access the application's Python runtime.
+
+It generates a structured tool request, while the application is responsible for executing the corresponding Python function and returning its result.
+
+This separates the model's decision-making from the application's execution responsibilities.
+
+### 4. Tool Schemas
+
+PydanticAI uses information about registered functions to describe available tools to the model.
+
+This includes:
+
+- Function names.
+- Parameter names.
+- Type hints.
+- Function descriptions and docstrings.
+
+These details help the model understand what a tool does and what arguments it should provide.
+
+### 5. PydanticAI Tool Registration
+
+Learned the difference between registering a regular Python function using `agent.tool_plain()` and using `agent.tool()` for functions that require a `RunContext`.
+
+Used `agent.tool_plain()` because the calculator and search functions do not require execution context.
+
+### 6. Literal Type
+
+Used Python's `Literal` type to restrict calculator operations to a predefined set of values.
+
+This helps prevent unsupported operation names from being accepted.
+
+### 7. Tool Execution History
+
+Learned to distinguish between:
+
+- `ToolCallPart`: Represents the model's request to execute a tool.
+- `ToolReturnPart`: Represents the result returned by the executed tool.
+
+Inspected the agent's message history to verify that the tools were actually executed.
+
+### 8. Keyword Search vs. Semantic Search
+
+Keyword search looks for matching words or text within stored information.
+
+Semantic search retrieves information based on meaning and context rather than relying only on exact word matches.
+
+Semantic search can handle synonyms and differently phrased questions more effectively than basic keyword matching.
+
+### 9. Trusting Tool Results
+
+Tool results should not automatically be treated as correct.
+
+Tools can return outdated information, contain implementation errors, produce irrelevant results or retrieve untrusted external content.
+
+An AI application should apply appropriate validation and verification before relying on tool results.
+
+## Practical Implementation
+
+Created a new module:
+
+`src/ai_assistant/tools.py`
+
+Implemented two Python functions that can be registered as PydanticAI tools.
+
+### 1. Calculator Tool
+
+Implemented a `calculate()` function supporting four mathematical operations:
+
+- Addition.
+- Subtraction.
+- Multiplication.
+- Division.
+
+The function accepts:
+
+- `operation`: The mathematical operation.
+- `a`: The first numerical value.
+- `b`: The second numerical value.
+
+Used `Literal` to restrict the operation argument to:
+
+- `add`
+- `subtract`
+- `multiply`
+- `divide`
+
+Added error handling for division by zero and unsupported operations.
+
+### 2. Company Knowledge Search Tool
+
+Created a `COMPANY_KNOWLEDGE` dictionary containing demonstration information about:
+
+- Customer support operating hours.
+- Delivery policy.
+- Payment policy.
+
+Implemented `search_company_knowledge()` to retrieve potentially relevant information using individual query keywords.
+
+The search function also handles empty queries and returns a message when no relevant information is found.
+
+**Important:** The company knowledge entries are fictional demonstration data created for this learning exercise. They are not verified OneGas policies.
+
+### 3. PydanticAI Integration
+
+Registered the two Python functions using:
+
+- `agent.tool_plain(calculate)`
+- `agent.tool_plain(search_company_knowledge)`
+
+Updated the agent instructions to explain when each tool should be used.
+
+The agent can now select the calculator for mathematical requests and the search tool for company-related questions.
+
+It can also use both tools when a single request requires calculations and information retrieval.
+
+## Practical Demonstrations
+
+### 1. Calculator Tool
+
+Tested the calculator with:
+
+`What is 25 multiplied by 1250?`
+
+The agent selected the calculator tool and supplied:
+
+- Operation: multiply.
+- First value: 25.
+- Second value: 1250.
+
+The tool returned:
+
+`31250.0`
+
+The agent then generated the final answer.
+
+### 2. Company Knowledge Search
+
+Tested the search tool with:
+
+`What are the customer support operating hours?`
+
+The agent selected `search_company_knowledge()` and retrieved the demonstration operating-hours information.
+
+The returned information stated:
+
+8:00 AM to 6:00 PM, Monday to Saturday.
+
+### 3. Multiple Tool Calling
+
+Tested the agent with:
+
+`I purchased 25 kg of gas at 1250 naira per kg. How much did I spend, and what are the customer support operating hours?`
+
+The agent selected two tools:
+
+1. `search_company_knowledge()` to retrieve the operating-hours information.
+2. `calculate()` to calculate the total cost.
+
+The calculator returned:
+
+`31250.0`
+
+The agent successfully combined both results in its final response.
+
+### 4. Tool Execution Verification
+
+Inspected the PydanticAI message history.
+
+Confirmed that:
+
+- `ToolCallPart` contained the tool name and arguments requested by the model.
+- `ToolReturnPart` contained the result returned by the Python function.
+
+This confirmed that the application executed the tools rather than simply generating an answer without tool execution.
+
+## Challenges Encountered
+
+### 1. Tool Registration Error
+
+Initially attempted to register the calculator using `@agent.tool`.
+
+PydanticAI raised a `UserError` because the function did not have the required `RunContext` parameter.
+
+Resolved this by using `agent.tool_plain()`, which supports ordinary Python functions that do not require execution context.
+
+### 2. Unsupported Calculator Operation
+
+The model initially supplied `multiplication` instead of the expected `multiply`.
+
+Resolved this by restricting the operation argument with Python's `Literal` type.
+
+### 3. Search Matching Limitations
+
+The initial search implementation compared the entire user query against the stored knowledge entries.
+
+A differently phrased question did not produce a matching result.
+
+Improved the implementation to compare individual query words against the knowledge entries.
+
+However, this introduced another limitation: common words could match multiple entries and return irrelevant information.
+
+This demonstrated why basic keyword matching is not equivalent to semantic search.
+
+### 4. Multiple Tool Selection
+
+Tested a request requiring both mathematical calculation and information retrieval.
+
+The agent successfully selected and executed both tools, demonstrating that one request can involve multiple tool calls.
+
+## Key Lessons
+
+- An AI model can request a tool call, but the application executes the Python function.
+- Tool schemas help models understand available functions and their expected arguments.
+- Type hints and docstrings contribute to tool descriptions.
+- `Literal` restricts accepted values to predefined choices.
+- `ToolCallPart` and `ToolReturnPart` represent different stages of tool execution.
+- PydanticAI can manage tool execution and return results to the model.
+- An agent can use multiple tools to handle one request.
+- Keyword matching has limitations when users phrase questions differently.
+- Semantic search can improve information retrieval by considering meaning.
+- Tool results should be validated and evaluated rather than automatically trusted.
+
+## Documentation
+
+Updated `README.md` to include:
+
+- Tool calling in the project features.
+- The new `tools.py` module in the project structure.
+- Calculator and company knowledge search tools.
+- Examples demonstrating individual and multiple tool execution.
+- An explanation of how tool calling works.
+- Current limitations of keyword-based search.
+
+## Verification
+
+Successfully tested:
+
+- Calculator addition, subtraction, multiplication and division.
+- Division-by-zero handling.
+- Unsupported calculator operations.
+- Empty search queries.
+- Successful keyword searches.
+- Searches with no matching information.
+- Calculator-only requests.
+- Company knowledge search requests.
+- Requests requiring both tools.
+- Actual tool execution through PydanticAI message history.
+
+
+## Knowledge Assessment
+
+Final knowledge assessment: 25/25 (100%).
+
+Demonstrated understanding of:
+
+- Model responses versus tool calls.
+- Separation between the LLM and Python execution.
+- Tool schemas and function descriptions.
+- Keyword search versus semantic search.
+- The importance of validating tool results.
+
+## Day 9 Progress
+
+Successfully implemented two Python tools and integrated them with PydanticAI.
+
+The agent can independently select the calculator and company knowledge search tools and combine their results when handling a request requiring both.
+
+The project now demonstrates typed AI agents with structured outputs, custom validation, retry mechanisms and external Python tool execution.
