@@ -1077,3 +1077,74 @@ Successfully implemented two Python tools and integrated them with PydanticAI.
 The agent can independently select the calculator and company knowledge search tools and combine their results when handling a request requiring both.
 
 The project now demonstrates typed AI agents with structured outputs, custom validation, retry mechanisms and external Python tool execution.
+
+# Day 10 — Context Engineering
+
+## Objective
+
+Understand context engineering, implement versioned prompt management, and build a reusable context builder for the PydanticAI tool agent.
+
+## Concepts Learned
+
+- Difference between prompt engineering and context engineering.
+- Static context versus dynamic context.
+- Prompt versioning and external prompt management.
+- Context construction and information selection.
+- Conversation history versus additional context.
+- Why irrelevant context can introduce noise, increase token consumption, and reduce response quality.
+
+## Implementation
+
+Created `prompts/tool_agent_v1.txt` to store the tool agent's static instructions outside the Python source code.
+
+Created `src/ai_assistant/context.py` with two functions:
+
+- `load_prompt()`: Loads versioned prompt instructions.
+- `build_context()`: Combines the current user message with optional additional context and conversation history.
+
+Updated `agents.py` to load the external prompt and use the context builder before executing the tool agent.
+
+Created `tests/test_context.py` to verify prompt loading and context construction.
+
+Installed pytest as a development dependency using uv.
+
+## Verification
+
+Successfully verified:
+
+- External prompt loading.
+- Context construction with additional information.
+- Context construction without optional information.
+- Context construction with conversation history and additional information.
+- Tool agent initialization.
+- Live calculator tool execution through the integrated agent.
+- Python compilation.
+- Git whitespace checks.
+
+Automated test results: 3 passed.
+
+## Knowledge Assessment
+
+Final knowledge assessment: 100%.
+
+Demonstrated understanding of:
+
+- Why prompts should be separated from application logic.
+- The distinction between conversation history and additional context.
+- The importance of excluding irrelevant context.
+- How a context builder assembles information for an AI agent.
+
+## Key Lessons
+
+- Prompt engineering focuses on instructions, while context engineering manages the broader information supplied to an LLM.
+- Versioned prompts improve maintainability, reuse, comparison, and testing.
+- Conversation history provides continuity between interactions.
+- Additional context supplies relevant supporting information.
+- More context does not automatically produce better answers.
+- Context builders help separate information preparation from agent execution.
+
+## Day 10 Progress
+
+Implemented a reusable context-building component and integrated external prompt management into the PydanticAI tool agent.
+
+The application now separates static instructions from dynamic request context and includes automated tests for the new functionality.

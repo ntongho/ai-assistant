@@ -1,6 +1,6 @@
 # AI Assistant
 
-A command-line AI assistant built with Python and Groq. It supports general question answering, customer complaint summarization, complaint classification, structured AI responses, typed AI agents powered by PydanticAI, and tool calling.
+A command-line AI assistant built with Python and Groq. It supports general question answering, customer complaint summarization, complaint classification, structured AI responses, typed AI agents powered by PydanticAI, tool calling, prompt versioning, and context engineering.
 
 ## Project Goals
 
@@ -11,6 +11,8 @@ A command-line AI assistant built with Python and Groq. It supports general ques
 - Explore LLM integration, prompt engineering, and response validation.
 - Understand how typed AI agents work.
 - Implement tool calling to enable AI agents to interact with Python functions.
+- Implement context engineering and versioned prompt management.
+- Develop automated tests for AI application components.
 
 ## Features
 
@@ -24,6 +26,9 @@ A command-line AI assistant built with Python and Groq. It supports general ques
 - **Validation Retries:** Demonstrates how an agent can retry when its output fails custom validation.
 - **Tool Calling:** Uses PydanticAI to allow agents to select and execute Python functions as tools.
 - **Multiple Tool Integration:** Supports calculator and company knowledge search tools for handling different user requests.
+- **Prompt Versioning:** Stores agent instructions in external, version-controlled prompt files.
+- **Context Engineering:** Dynamically assembles user messages, relevant additional information, and conversation history.
+- **Automated Testing:** Uses pytest to verify prompt loading and context construction.
 
 ## Technology Stack
 
@@ -34,6 +39,7 @@ A command-line AI assistant built with Python and Groq. It supports general ques
 - PydanticAI
 - python-dotenv
 - uv
+- pytest
 - Git and GitHub
 
 ## Project Structure
@@ -41,12 +47,19 @@ A command-line AI assistant built with Python and Groq. It supports general ques
 ```text
 ai-assistant/
 │
+├── prompts/
+│   └── tool_agent_v1.txt
+│
 ├── src/
 │   └── ai_assistant/
 │       ├── __init__.py
 │       ├── agents.py
+│       ├── context.py
 │       ├── tasks.py
 │       └── tools.py
+│
+├── tests/
+│   └── test_context.py
 │
 ├── .env.example
 ├── .gitignore
@@ -75,6 +88,8 @@ Then run:
 ```bash
 uv sync
 ```
+
+This installs the project dependencies and development dependencies declared in the project configuration.
 
 ### 3. Configure environment variables
 
@@ -390,6 +405,106 @@ It is a simple retrieval demonstration, not semantic search, live internet searc
 
 Tool execution was verified by inspecting PydanticAI's message history, including `ToolCallPart` and `ToolReturnPart`.
 
+## Context Engineering
+
+The application separates static agent instructions from dynamic request context.
+
+Context engineering involves selecting, organizing, and managing the information supplied to an LLM to help it produce relevant and useful responses.
+
+### Prompt Versioning
+
+Agent instructions are stored in external files inside the `prompts/` directory.
+
+The current tool agent uses:
+
+```text
+prompts/tool_agent_v1.txt
+```
+
+Instead of hardcoding the agent's instructions inside `agents.py`, the application loads them from this external file.
+
+This approach makes prompts easier to:
+
+- Edit without changing application logic.
+- Version and compare.
+- Reuse across different components.
+- Test independently.
+- Maintain as application requirements evolve.
+
+### Context Builder
+
+The `context.py` module provides two functions:
+
+**1. `load_prompt()`**
+
+Loads versioned prompt instructions from the prompts directory.
+
+**2. `build_context()`**
+
+Assembles the information supplied to the agent.
+
+The context builder supports three components:
+
+| Component | Responsibility |
+|---|---|
+| `conversation_history` | Provides relevant information about previous interactions. |
+| `additional_context` | Supplies other relevant supporting information. |
+| `user_message` | Contains the user's current request. |
+
+Optional context components are included only when provided.
+
+This prevents unnecessary information from being added to unrelated requests.
+
+### Agent Integration
+
+The `create_tool_agent()` function loads its instructions from the external prompt file.
+
+The `run_tool_agent()` function builds the dynamic context before passing it to the agent.
+
+This separates information preparation from agent execution.
+
+### Testing
+
+Automated tests are located in:
+
+```text
+tests/test_context.py
+```
+
+They verify:
+
+- Successful prompt loading.
+- Context construction with all components.
+- Context construction without optional information.
+
+## Automated Testing
+
+The project uses pytest for automated testing.
+
+### Run Tests
+
+```bash
+uv run pytest -v
+```
+
+### Run Tests with Python Compilation
+
+```bash
+uv run python -m compileall src/ai_assistant tests
+```
+
+### Verify Git Changes
+
+```bash
+git diff --check
+```
+
+The Day 10 context-engineering tests currently cover three scenarios:
+
+1. Loading an external versioned prompt.
+2. Building context with conversation history and additional information.
+3. Building context without optional information.
+
 ## Current Limitations
 
 - The assistant does not yet retrieve information from external documents or a production company knowledge base.
@@ -401,11 +516,14 @@ Tool execution was verified by inspecting PydanticAI's message history, includin
 - Keyword matching may retrieve irrelevant information when common words appear across multiple knowledge entries.
 - The company knowledge dictionary contains fictional demonstration data rather than verified company information.
 - Tool outputs are not automatically guaranteed to be accurate or trustworthy and may require additional validation.
+- The context builder currently accepts context supplied by the application; it does not independently retrieve documents or automatically manage persistent conversation memory.
 - AI-generated classifications and responses may require human review.
 
 ## Learning Journey
 
-This project is part of my AI Engineering learning journey, where I am progressively building practical AI applications while learning Python, LLM integration, prompt engineering, structured outputs, validation, AI agents, tool calling, backend development, and deployment.
+This project is part of my AI Engineering learning journey, where I am progressively building practical AI applications while learning Python, LLM integration, prompt engineering, structured outputs, validation, AI agents, tool calling, context engineering, backend development, and deployment.
+
+The project is developed incrementally, with implementation, testing, documentation, and GitHub version control forming part of the learning process.
 
 ## Author
 

@@ -3,6 +3,7 @@ from typing import Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic_ai import Agent, ModelRetry
 
+from .context import build_context, load_prompt
 from .tools import calculate, search_company_knowledge
 
 class AgentCustomerComplaint(BaseModel):
@@ -97,21 +98,31 @@ def run_customer_complaint_agent(
 
 
 def create_tool_agent() -> Agent:
+    instructions = load_prompt("tool_agent_v1.txt")
+
     agent = Agent(
         "groq:openai/gpt-oss-20b",
-        instructions=(
-            "You are a helpful assistant with access to two tools. "
-            "Use the calculate tool for mathematical calculations. "
-            "Use the search_company_knowledge tool when answering "
-            "questions about company information. "
-            "Never invent company policies or information. "
-            "If the knowledge base does not contain the requested "
-            "information, clearly tell the user. "
-            "Explain your answers clearly."
-        ),
+        instructions=instructions,
     )
 
     agent.tool_plain(calculate)
     agent.tool_plain(search_company_knowledge)
 
     return agent
+
+def run_tool_agent(
+    agent: Agent,
+    user_message: str,
+    additional_context: str | None = None,
+    conversation_history: str | None = None,
+) -> str:
+
+    context = build_context(
+        user_message=user_message,
+        additional_context=additional_context,
+        conversation_history=conversation_history,
+    )
+
+    result = agent.run_sync(context)
+
+    return result.output
