@@ -5,6 +5,7 @@ from openai import APIError, OpenAI
 from pydantic import ValidationError
 
 from .tasks import (
+    AssistantResponse,
     answer_question,
     classify_customer_message,
     classify_customer_message_structured,
@@ -13,8 +14,11 @@ from .tasks import (
 
 from .agents import (
     create_customer_complaint_agent,
+    create_tool_agent,
     run_customer_complaint_agent,
 )
+from .router import route_request
+from .workflows import ComplaintWorkflowResult
 
 load_dotenv()
 
@@ -28,6 +32,7 @@ def main() -> None:
         api_key=api_key,
         base_url="https://api.groq.com/openai/v1"
     )
+    tool_agent = create_tool_agent()
 
     print("Welcome to your AI Assistant!")
     print("Type 'exit' to quit.\n")
@@ -116,19 +121,37 @@ def main() -> None:
 
             continue
 
-        result = answer_question(client, question)
+        try:
+            result = route_request(
+                client=client,
+                tool_agent=tool_agent,
+                request=question,
+            )
 
-        print(f"\nAI Assistant: {result.answer}")
-        print(f"Confidence: {result.confidence:.0%}")
+            if isinstance(result, ComplaintWorkflowResult):
+                print("\nComplaint Workflow Result:")
+                print(f"Summary: {result.summary}")
+                print("\nClassification:")
+                print(result.classification.model_dump_json(indent=4))
 
-        if result.sources:
-            print("Sources:")
-            for source in result.sources:
-                print(f"- {source}")
-        else:
-            print("Sources: No external sources provided.")
+            elif isinstance(result, AssistantResponse):
+                print(f"\nAI Assistant: {result.answer}")
+                print(f"Confidence: {result.confidence:.0%}")
 
-        print()
+                if result.sources:
+                    print("Sources:")
+                    for source in result.sources:
+                        print(f"- {source}")
+                else:
+                    print("Sources: No external sources provided.")
+
+            else:
+                print(f"\nAI Assistant: {result}")
+
+            print()
+
+        except (APIError, ValidationError, ValueError) as error:
+            print(f"Request failed: {error}\n")
 
 if __name__ == "__main__":
     main()

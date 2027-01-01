@@ -1148,3 +1148,33 @@ Demonstrated understanding of:
 Implemented a reusable context-building component and integrated external prompt management into the PydanticAI tool agent.
 
 The application now separates static instructions from dynamic request context and includes automated tests for the new functionality.
+
+## Day 11 — Workflows vs Agents
+
+**Topic:** Workflows vs Agents
+**Date:** January 1, 2027
+
+### What I learned
+
+- A workflow follows a predefined execution path, while an agent can make bounded decisions dynamically to achieve a goal.
+- Chaining connects multiple operations, allowing the output of one stage to become the input of another.
+- Routing directs incoming requests to the appropriate workflow, agent, or handler.
+- Workflows and agents can work together: workflows provide structure and control, while agents provide autonomy within defined boundaries.
+- Breaking complex tasks into smaller stages improves modularity, testability, and diagnosability. However, errors can propagate between stages, so validation and evaluation remain important.
+
+### What I built
+
+- Implemented a complaint-processing workflow that chains customer-message summarisation and structured classification.
+- Created a request router that directs complaints, calculator requests, knowledge requests, and general questions to their respective handlers.
+- Integrated the router into the CLI.
+- Added automated tests for workflow execution, failure handling, and request routing.
+
+### Testing
+
+- Python compilation: passed.
+- Automated tests: 12 passed.
+- `git diff --check`: passed.
+
+### Key lesson
+
+A reliable AI application does not need to delegate every decision to an LLM. Explicit workflows and routing provide predictable control, while agents can handle tasks that benefit from bounded autonomy.

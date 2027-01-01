@@ -1,6 +1,6 @@
 # AI Assistant
 
-A command-line AI assistant built with Python and Groq. It supports general question answering, customer complaint summarization, complaint classification, structured AI responses, typed AI agents powered by PydanticAI, tool calling, prompt versioning, and context engineering.
+A command-line AI assistant built with Python and Groq. It supports general question answering, customer complaint summarization, complaint classification, structured AI responses, typed AI agents powered by PydanticAI, tool calling, prompt versioning, context engineering, workflow chaining, and request routing.
 
 ## Project Goals
 
@@ -12,6 +12,7 @@ A command-line AI assistant built with Python and Groq. It supports general ques
 - Understand how typed AI agents work.
 - Implement tool calling to enable AI agents to interact with Python functions.
 - Implement context engineering and versioned prompt management.
+- Build chained AI workflows and request routing.
 - Develop automated tests for AI application components.
 
 ## Features
@@ -25,10 +26,13 @@ A command-line AI assistant built with Python and Groq. It supports general ques
 - **Typed AI Agents:** Uses PydanticAI to build agents with defined output types and validation rules.
 - **Validation Retries:** Demonstrates how an agent can retry when its output fails custom validation.
 - **Tool Calling:** Uses PydanticAI to allow agents to select and execute Python functions as tools.
-- **Multiple Tool Integration:** Supports calculator and company knowledge search tools for handling different user requests.
+- **Multiple Tool Integration:** Supports calculator and company knowledge search tools.
 - **Prompt Versioning:** Stores agent instructions in external, version-controlled prompt files.
 - **Context Engineering:** Dynamically assembles user messages, relevant additional information, and conversation history.
-- **Automated Testing:** Uses pytest to verify prompt loading and context construction.
+- **Workflow Chaining:** Combines multiple AI operations into a predefined execution sequence.
+- **Request Routing:** Directs incoming requests to appropriate handlers based on their commands.
+- **Workflow Orchestration:** Separates complaint processing, tool execution, and general question answering into modular components.
+- **Automated Testing:** Uses pytest to verify prompt loading, context construction, workflow execution, and request routing.
 
 ## Technology Stack
 
@@ -55,11 +59,15 @@ ai-assistant/
 │       ├── __init__.py
 │       ├── agents.py
 │       ├── context.py
+│       ├── router.py
 │       ├── tasks.py
-│       └── tools.py
+│       ├── tools.py
+│       └── workflows.py
 │
 ├── tests/
-│   └── test_context.py
+│   ├── test_context.py
+│   ├── test_router.py
+│   └── test_workflows.py
 │
 ├── .env.example
 ├── .gitignore
@@ -121,10 +129,11 @@ uv run ai-assistant
 | `/classify` | Classifies a customer complaint into a predefined category. |
 | `/classify-structured` | Classifies a complaint and returns validated structured JSON. |
 | `/agent-classify` | Uses a PydanticAI agent to classify a complaint with typed output and custom validation. |
+| `/complaint <message>` | Runs the complaint summarization and classification workflow. |
+| `/calculate <request>` | Routes a calculation request to the tool agent. |
+| `/knowledge <request>` | Routes a company knowledge request to the tool agent. |
 | Normal text input | Answers general questions using the AI model. |
 | `exit` | Exits the application. |
-
-The calculator and company knowledge search tools are currently available through the PydanticAI agent implementation and are not separate CLI commands.
 
 ## Complaint Categories
 
@@ -138,7 +147,7 @@ The complaint classifier supports five categories:
 
 ## Example Runs
 
-The following examples demonstrate the application's main capabilities using actual test runs.
+The following examples demonstrate the application's capabilities.
 
 ### Example 1: General Question Answering
 
@@ -322,6 +331,63 @@ Customer support operates from 8:00 AM to 6:00 PM, Monday to Saturday.
 
 This demonstrates how an AI agent can use multiple tools to handle a single request by retrieving information and performing calculations before generating its final response.
 
+### Example 8: Complaint Processing Workflow
+
+**Input:**
+
+```text
+/complaint I paid for 12kg of gas yesterday, but my delivery has not arrived.
+```
+
+**Output:**
+
+```text
+Complaint Workflow Result:
+
+Summary:
+Customer paid for 12kg of gas yesterday but has not received the delivery.
+
+Classification:
+{
+    "category": "Delivery Delay",
+    "confidence": 0.9,
+    "reason": "The customer has paid for gas but has not yet received the delivery, indicating a delay in the delivery service.",
+    "urgent": false
+}
+```
+
+The workflow first summarizes the complaint and then passes the original message together with the summary to the classification stage.
+
+This demonstrates workflow chaining, where the output of one operation contributes to the input of the next operation.
+
+### Example 9: Request Routing
+
+**Calculator request:**
+
+```text
+/calculate What is 250 multiplied by 1250?
+```
+
+**Output:**
+
+```text
+312,500
+```
+
+**Knowledge request:**
+
+```text
+/knowledge What are the customer support operating hours?
+```
+
+**Output:**
+
+```text
+OneGas customer support operates from 8:00 AM to 6:00 PM, Monday to Saturday.
+```
+
+These examples demonstrate how the request router selects the appropriate handler based on the incoming command.
+
 ## Structured Responses
 
 The application uses Pydantic models to validate structured responses.
@@ -477,6 +543,94 @@ They verify:
 - Context construction with all components.
 - Context construction without optional information.
 
+## AI Workflows and Request Routing
+
+The application implements predefined workflows and request routing to coordinate multiple AI operations.
+
+### Workflow Chaining
+
+The complaint workflow combines two operations:
+
+1. Customer complaint summarization.
+2. Structured complaint classification.
+
+The output of the summarization stage is combined with the original complaint and passed to the classification stage.
+
+This allows each operation to handle a specific responsibility while contributing to a larger task.
+
+The workflow is implemented in:
+
+```text
+src/ai_assistant/workflows.py
+```
+
+The `run_complaint_workflow()` function coordinates the execution and returns a `ComplaintWorkflowResult` containing:
+
+- `summary`: A concise summary of the original complaint.
+- `classification`: A validated `CustomerComplaint` object.
+
+### Request Routing
+
+The application uses a request router to direct incoming requests to the appropriate handler.
+
+The router is implemented in:
+
+```text
+src/ai_assistant/router.py
+```
+
+The `route_request()` function handles:
+
+| Request | Handler |
+|---|---|
+| `/complaint` | Complaint processing workflow |
+| `/calculate` | PydanticAI tool agent |
+| `/knowledge` | PydanticAI tool agent |
+| Normal text input | General question-answering function |
+
+Unknown commands and requests with missing arguments are rejected with appropriate errors.
+
+### Architecture
+
+The application's request-handling architecture:
+
+```text
+                  USER REQUEST
+                       |
+                       v
+                 REQUEST ROUTER
+                       |
+          +------------+------------+
+          |            |            |
+          v            v            v
+      COMPLAINT    CALCULATOR    KNOWLEDGE
+      WORKFLOW       AGENT        REQUEST
+          |            |            |
+          v            +------------+
+      SUMMARIZER
+          |
+          v
+      CLASSIFIER
+          |
+          v
+    STRUCTURED RESULT
+```
+
+The complaint workflow follows a predefined execution sequence, while the PydanticAI tool agent can select appropriate tools based on the request.
+
+### Workflow Testing
+
+Automated tests verify:
+
+- Correct execution order of chained operations.
+- Passing the original complaint and summary to the classifier.
+- Correct routing of supported commands.
+- Routing of general questions.
+- Rejection of empty requests and unknown commands.
+- Stopping the workflow when summarization fails.
+
+These tests demonstrate how modular workflows can be tested independently of live LLM API calls.
+
 ## Automated Testing
 
 The project uses pytest for automated testing.
@@ -499,11 +653,30 @@ uv run python -m compileall src/ai_assistant tests
 git diff --check
 ```
 
-The Day 10 context-engineering tests currently cover three scenarios:
+### Test Coverage
 
-1. Loading an external versioned prompt.
-2. Building context with conversation history and additional information.
-3. Building context without optional information.
+The automated test suite currently covers:
+
+**Context Engineering (`test_context.py`)**
+
+- External prompt loading.
+- Context construction with optional information.
+- Context construction without optional information.
+
+**Request Routing (`test_router.py`)**
+
+- Complaint workflow routing.
+- Calculator and knowledge request routing.
+- General question routing.
+- Empty request validation.
+- Unknown command validation.
+- Missing command arguments.
+
+**Workflow Chaining (`test_workflows.py`)**
+
+- Correct execution order of summarization and classification.
+- Passing original complaint information and summary to the classifier.
+- Workflow failure handling when summarization raises an exception.
 
 ## Current Limitations
 
@@ -517,16 +690,22 @@ The Day 10 context-engineering tests currently cover three scenarios:
 - The company knowledge dictionary contains fictional demonstration data rather than verified company information.
 - Tool outputs are not automatically guaranteed to be accurate or trustworthy and may require additional validation.
 - The context builder currently accepts context supplied by the application; it does not independently retrieve documents or automatically manage persistent conversation memory.
+- The request router currently uses explicit commands rather than intelligent intent classification.
+- The complaint workflow uses a predefined execution sequence and does not dynamically adapt its steps.
 - AI-generated classifications and responses may require human review.
 
-## Learning Journey
+## Learning Progress
 
-This project is part of my AI Engineering learning journey, where I am progressively building practical AI applications while learning Python, LLM integration, prompt engineering, structured outputs, validation, AI agents, tool calling, context engineering, backend development, and deployment.
+This project is being developed progressively as part of a six-week AI Engineering Accelerator.
 
-The project is developed incrementally, with implementation, testing, documentation, and GitHub version control forming part of the learning process.
+The implementation covers:
 
-## Author
+- AI engineering foundations and API integration.
+- Prompt engineering and few-shot prompting.
+- Structured outputs and Pydantic validation.
+- Typed AI agents and validation retries.
+- Tool calling and external Python function execution.
+- Prompt versioning and context engineering.
+- Workflow chaining and request routing.
 
-Benjamin Ntongho
-
-GitHub: [@ntongho](https://github.com/ntongho)
+The project will continue evolving with additional AI engineering concepts, testing, monitoring, retrieval-augmented generation, and deployment.
